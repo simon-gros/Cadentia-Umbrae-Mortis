@@ -35,3 +35,25 @@ rendered and owner tests. For shared state, networking, packaging or lifecycle
 changes rerun packaged multiplayer; correlate server and client observations
 by instance and entity. Missing observations are INCONCLUSIVE, not a pass.
 Retain the last working package. Reserve capacity runs for releases or capacity changes.
+
+## Building from source (F01)
+
+Run from the repository root with UE_ROOT pointing to the Unreal 5.9.0
+Git checkout pinned in [engine-revision.txt](../Tools/engine-revision.txt).
+The wrapper checks HEAD, not local engine edits. Use .NET SDK 11.0.101.
+Linux x86_64 uses Unreal's v26_clang-20.1.8-rockylinux8 SDK, not system Clang.
+Rust and Cargo 1.100.1 are available for later tools. Git LFS is needed for
+project assets; this bootstrap uses only engine content.
+
+```sh
+dotnet run --file Tools/Build.cs -- Linux Editor Development
+dotnet run --file Tools/Build.cs -- Linux Client Development
+dotnet run --file Tools/Build.cs -- Linux Server Development
+"$UE_ROOT/Engine/Binaries/Linux/UnrealEditor" "$PWD/Cadentia.uproject" /Engine/Maps/Templates/Template_Default -unattended -nullrhi -nosound -NoSplash -ExecCmds="QUIT_EDITOR"
+```
+
+Look for Binaries/Linux/CadentiaClient and Binaries/Linux/CadentiaServer.
+The editor and server use the engine test floor; server GameMode adds two
+runtime starts. Client startup uses Entry instead of joining automatically.
+On Windows use Win64 instead of Linux for builds; Windows SDK and toolset
+remain unverified. Shipping Editor is invalid and should return 2.

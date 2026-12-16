@@ -2,7 +2,7 @@
 
 [Version](../version.json) · [Workflow and source revision](DEVELOPMENT.md)
 
-**Next: [F01](ROADMAP.md#f01--establish-a-reproducible-build--requires-fnd-02)** — Linux build and editor validation.
+**In progress: [F01](ROADMAP.md#f01--establish-a-reproducible-build--requires-fnd-02)** — Linux build and editor validation.
 
 **[FND-02](ROADMAP.md#fnd-02--define-ownership-and-interfaces--requires-fnd-01) · documentation PASS.** Base fd0e46f. Reviewed [boundaries](ARCHITECTURE.md), [11 identity contracts](ONTOLOGY.md) and [lifecycle traces](NETWORK_ARCHITECTURE.md) for unique ownership, isolation, failed admission and cleanup. No implementation claim. Roll back by reverting the FND-02 commit.
 Camera and controls, density, party and reward rules and hosting provider remain open.
@@ -18,3 +18,6 @@ External URLs not qualified. Latest checked documentation commit: see
 No tested game commit, build ID or package. Linux and Windows runtime: NOT RUN.
 Linux git lfs version failed (extension absent); resolve before binary asset work.
 Windows prerequisites NOT RUN.
+
+F01 base 71e0be5: own project descriptor, Source, Config, Content, Tools,
+ignore rules and build notes. Require clean Client/Server builds and editor map load.
