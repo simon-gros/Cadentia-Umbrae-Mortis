@@ -15,3 +15,5 @@ Disabled AndroidFileServer for desktop cooks to prevent generated credentials.
 
 F02 added loopback and hosted process launch, server admission, replicated
 state, disconnected client HUD and connection failure feedback.
+
+Rewrote the [README](README.md) around *The Gospel of the Hand*, with a campaign guide, illustrated chapter headings and a summary of tested features.

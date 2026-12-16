@@ -60,3 +60,5 @@ Client WITH_SERVER_CODE=0, server UE_SERVER=1; strings -el found readiness only
 in server and disconnected/failure markers only in client. Rust tests and Clippy passed.
 Successful multiplayer, hosted networking and Windows NOT RUN. Revert F02
 handoff then d6ee362 to roll back. Repackage for a new revision.
+
+**README refresh · documentation only.** Base 02cbcad. Checked the story and design links, local previews at desktop and mobile widths, and the distinction between F02 tests and planned gameplay. No change to F03 or runtime behavior.

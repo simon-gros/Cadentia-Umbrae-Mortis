@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="920" height="88" viewBox="0 0 920 88">
+<title>The Company</title>
+<defs>
+<linearGradient id="ink"><stop stop-color="#0e0d0c"/><stop offset=".5" stop-color="#262019"/><stop offset="1" stop-color="#0e0d0c"/></linearGradient>
+<g id="edge" fill="none" stroke="#b89961">
+<path d="M0 5H435L460 12M0 83H435L460 76M0 44H36M97 44H228L236 40L244 44L236 48L228 44M110 40H200M110 48H200" opacity=".72"/>
+<path d="M34 44L65 13L96 44L65 75Z" opacity=".55"/>
+<circle cx="65" cy="44" r="27" fill="#14120f"/>
+<g transform="translate(65 44)" stroke="#e1c58f" stroke-width="1.6" stroke-linejoin="round"><path d="M0 -21Q10 -15 18 -15Q19 10 0 22Q-19 10 -18 -15Q-10 -15 0 -21ZM0 -15V15M-12 -7L0 -2L12 -7M-10 0L0 5L10 0"/></g></g></defs>
+<rect width="920" height="88" fill="url(#ink)"/>
+<use href="#edge"/><use href="#edge" transform="translate(920) scale(-1 1)"/>
+<text x="460" y="56" text-anchor="middle" fill="#ead2a4" font-family="Georgia, 'Liberation Serif', serif" font-size="35" letter-spacing="2">THE COMPANY</text></svg>
