@@ -12,6 +12,7 @@ class ACadentiaGameMode : public AGameModeBase
 public:
     ACadentiaGameMode();
     virtual void StartPlay() override;
+    virtual void Logout(AController* Exiting) override;
     virtual void PostLogin(APlayerController* Player) override;
     virtual void PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& Id, FString& Error) override;
     int32 Capacity = 5;

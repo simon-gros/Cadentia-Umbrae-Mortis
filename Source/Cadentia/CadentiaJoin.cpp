@@ -1,4 +1,5 @@
 #include "CadentiaJoin.h"
+#include "CadentiaState.h"
 #include "Engine/Engine.h"
 #include "Engine/World.h"
 #if !UE_SERVER
@@ -16,6 +17,7 @@ void UCadentiaInstance::Init()
         {
             bConnecting = false;
             Message = TEXT("Connection failed. Check the address and retry.");
+            if (Detail.Contains(TEXT("mismatch")) || Detail == TEXT("Map is full")) Message = Detail;
             UE_LOG(LogTemp, Warning, TEXT("CADENTIA_JOIN_FAILED %s"), *Detail);
         });
     UE_LOG(LogTemp, Display, TEXT("CADENTIA_DISCONNECTED %s"), *Endpoint);
@@ -38,7 +40,14 @@ void ACadentiaController::JoinMap()
     if (!IsLocalController() || GetNetMode() != NM_Standalone || Session->bConnecting) return;
     Session->bConnecting = true;
     Session->Message = TEXT("Connecting...");
-    ClientTravel(Session->Endpoint, TRAVEL_Absolute);
+    FString Protocol = FString::FromInt(Cadentia::Protocol);
+    FString Content = TEXT(CAD_CONTENT);
+#if !UE_BUILD_SHIPPING
+    if (FParse::Param(FCommandLine::Get(), TEXT("BadProtocol"))) Protocol = TEXT("invalid");
+    if (FParse::Param(FCommandLine::Get(), TEXT("BadContent"))) Content = TEXT("invalid");
+#endif
+    ClientTravel(Session->Endpoint + FString::Printf(TEXT("?Release=%s?Protocol=%s?ContentId=%s"),
+        TEXT(CAD_RELEASE), *Protocol, *Content), TRAVEL_Absolute);
 #endif
 }
 
@@ -46,8 +55,38 @@ void ACadentiaController::PlayerTick(float DeltaSeconds)
 {
     Super::PlayerTick(DeltaSeconds);
 #if !UE_SERVER
-    if (GetNetMode() == NM_Client) GetGameInstance<UCadentiaInstance>()->bConnecting = false;
-    else if (WasInputKeyJustPressed(EKeys::Enter)) JoinMap();
+    if (GetNetMode() != NM_Client)
+    {
+        if (WasInputKeyJustPressed(EKeys::Enter)) JoinMap();
+        return;
+    }
+    GetGameInstance<UCadentiaInstance>()->bConnecting = false;
+#if !UE_BUILD_SHIPPING
+    UntilSample -= DeltaSeconds;
+    if (UntilSample > 0) return;
+    UntilSample = 1;
+    auto* WorldState = GetWorld()->GetGameState<ACadentiaState>();
+    auto* Self = GetPlayerState<ACadentiaPlayerState>();
+    auto* Owned = Cast<ACadentiaPawn>(GetPawn());
+    if (!WorldState || !WorldState->Encounter.bActive || !Self || !Self->SessionId.IsValid()
+        || !Owned || Owned->GetController() != this || Owned->GetPlayerState() != Self) return;
+    TArray<FString> Members;
+    for (APlayerState* Entry : WorldState->PlayerArray)
+    {
+        auto* Member = Cast<ACadentiaPlayerState>(Entry);
+        if (!Member || !Member->PublicId.IsValid()) return;
+        auto* Avatar = Member->GetPawn<ACadentiaPawn>();
+        if (!Avatar || !Avatar->PawnId.IsValid() || Avatar->IsLocallyControlled() != (Member == Self)) return;
+        Members.Add(Member->PublicId.ToString() + TEXT(":") + Avatar->PawnId.ToString());
+    }
+    Members.Sort();
+    FString Roster = FString::Join(Members, TEXT(","));
+    if (Roster == LastRoster && !FParse::Param(FCommandLine::Get(), TEXT("TraceRoster"))) return;
+    LastRoster = Roster;
+    UE_LOG(LogTemp, Display, TEXT("CAD_VIEW event=%s instance=%s build=%s session=%s player=%s pawn=%s seats=%d roster=%s"),
+        *FGuid::NewGuid().ToString(), *WorldState->Encounter.EncounterId.ToString(), TEXT(CAD_RELEASE),
+        *Self->SessionId.ToString(), *Self->PublicId.ToString(), *Owned->PawnId.ToString(), Members.Num(), *Roster);
+#endif
 #endif
 }
 

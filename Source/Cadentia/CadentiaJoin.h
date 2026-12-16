@@ -26,6 +26,8 @@ public:
     virtual void PlayerTick(float DeltaSeconds) override;
     UFUNCTION(Exec)
     void JoinMap();
+    float UntilSample = 0;
+    FString LastRoster;
 };
 
 UCLASS()

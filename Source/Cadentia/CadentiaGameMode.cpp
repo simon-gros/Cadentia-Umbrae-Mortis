@@ -1,5 +1,7 @@
 #include "CadentiaGameMode.h"
 #include "Engine/World.h"
+#include "EngineUtils.h"
+#include "Kismet/GameplayStatics.h"
 #include "GameFramework/PlayerStart.h"
 
 #include "CadentiaState.h"
@@ -9,6 +11,7 @@
 
 ACadentiaGameMode::ACadentiaGameMode()
 {
+    DefaultPawnClass = ACadentiaPawn::StaticClass();
     GameStateClass = ACadentiaState::StaticClass();
     PlayerStateClass = ACadentiaPlayerState::StaticClass();
     PlayerControllerClass = ACadentiaController::StaticClass();
@@ -71,18 +74,58 @@ void ACadentiaGameMode::PreLogin(const FString& Options, const FString& Address,
 {
     Super::PreLogin(Options, Address, Id, Error);
 #if WITH_SERVER_CODE
-    if (GetNumPlayers() >= Capacity) Error = TEXT("Map is full");
+    if (!Error.IsEmpty()) return;
+    if (UGameplayStatics::ParseOption(Options, TEXT("Release")) != TEXT(CAD_RELEASE))
+        Error = TEXT("Version mismatch. Update the client.");
+    else if (UGameplayStatics::ParseOption(Options, TEXT("Protocol")) != FString::FromInt(Cadentia::Protocol))
+        Error = TEXT("Protocol mismatch. Update the client.");
+    else if (UGameplayStatics::ParseOption(Options, TEXT("ContentId")) != TEXT(CAD_CONTENT))
+        Error = TEXT("Content mismatch. Verify game files.");
+    else if (GetNumPlayers() >= Capacity)
+        Error = TEXT("Map is full");
+    if (!Error.IsEmpty())
+        UE_LOG(LogTemp, Warning, TEXT("CAD_REJECT event=%s instance=%s build=%s reason=%s"),
+            *FGuid::NewGuid().ToString(), *GetGameState<ACadentiaState>()->Encounter.EncounterId.ToString(),
+            TEXT(CAD_RELEASE), *Error);
 #endif
 }
+
+#if WITH_SERVER_CODE
+static void TraceSeat(UWorld* World, const TCHAR* Action, ACadentiaPlayerState* State)
+{
+    int32 Pawns = 0;
+    for (TActorIterator<ACadentiaPawn> It(World); It; ++It) ++Pawns;
+    auto& Snapshot = World->GetGameState<ACadentiaState>()->Encounter;
+    const auto* Pawn = State->GetPawn<ACadentiaPawn>();
+    UE_LOG(LogTemp, Display, TEXT("CAD_%s event=%s instance=%s build=%s protocol=%d content=%s connection=%d session=%s player=%s pawn=%s seats=%d pawns=%d"),
+        Action, *FGuid::NewGuid().ToString(), *Snapshot.EncounterId.ToString(), TEXT(CAD_RELEASE),
+        Cadentia::Protocol, TEXT(CAD_CONTENT), State->GetPlayerId(), *State->SessionId.ToString(),
+        *State->PublicId.ToString(), Pawn ? *Pawn->PawnId.ToString() : TEXT("none"),
+        World->GetAuthGameMode()->GetNumPlayers(), Pawns);
+}
+#endif
 
 void ACadentiaGameMode::PostLogin(APlayerController* Player)
 {
     Super::PostLogin(Player);
 #if WITH_SERVER_CODE
-    if (IsRunningDedicatedServer())
-    {
-        Player->GetPlayerState<ACadentiaPlayerState>()->PublicId = FGuid::NewGuid();
-        GetGameState<ACadentiaState>()->Encounter.bActive = true;
-    }
+    if (!IsRunningDedicatedServer()) return;
+    auto* State = Player->GetPlayerState<ACadentiaPlayerState>();
+    State->PublicId = FGuid::NewGuid();
+    State->SessionId = FGuid::NewGuid();
+    GetGameState<ACadentiaState>()->Encounter.bActive = true;
+    TraceSeat(GetWorld(), TEXT("JOIN"), State);
+#endif
+}
+
+void ACadentiaGameMode::Logout(AController* Exiting)
+{
+    Super::Logout(Exiting);
+#if WITH_SERVER_CODE
+    auto* State = Exiting->GetPlayerState<ACadentiaPlayerState>();
+    if (!IsRunningDedicatedServer() || !State || !State->SessionId.IsValid()) return;
+    GetGameState<ACadentiaState>()->Encounter.bActive = GetNumPlayers() > 0;
+    TraceSeat(GetWorld(), TEXT("LEAVE"), State);
+    State->SessionId.Invalidate();
 #endif
 }
