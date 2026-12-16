@@ -73,10 +73,10 @@ Create a Rust CLI in `Rust/` called `cadentia`. Implement `doctor`, `status`, `b
 
 ### F02 · Separate client and server responsibilities — requires FND-03
 
-- [ ] Define shared IDs, replicated structures and versioned gameplay definitions. Keep shared code free of UI dependencies. Compile server-only logic out of client targets and exclude presentation modules from dedicated servers.
-- [ ] Put admission, spawning and encounter rules in server GameMode. Use GameState for shared encounter state and PlayerState for public player state. Use the owning PlayerController for player requests and private feedback. Keep camera, input, audio and HUD local.
-- [ ] Provide local and hosted configuration profiles for endpoint, port, map, capacity and logging. Default local tests to loopback. A local host starts a separate server process. Both clients use the same connection path.
-- [ ] Implement startup, readiness after map load, graceful stop and actionable errors for invalid settings or an occupied port.
+- [x] Define shared IDs, replicated structures and versioned gameplay definitions. Keep shared code free of UI dependencies. Compile server-only logic out of client targets and exclude presentation modules from dedicated servers.
+- [x] Put admission, spawning and encounter rules in server GameMode. Use GameState for shared encounter state and PlayerState for public player state. Use the owning PlayerController for player requests and private feedback. Keep camera, input, audio and HUD local.
+- [x] Provide local and hosted configuration profiles for endpoint, port, map, capacity and logging. Default local tests to loopback. A local host starts a separate server process. Both clients use the same connection path.
+- [x] Implement startup, readiness after map load, graceful stop and actionable errors for invalid settings or an occupied port.
 
 **Pass when** a packaged server boots without a display or editor, reports readiness and exits cleanly. A packaged client starts disconnected, shows a join screen and handles an unreachable endpoint. Check target dependencies in the build output.
 

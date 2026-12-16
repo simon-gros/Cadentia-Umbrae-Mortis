@@ -12,3 +12,6 @@ server test starts and a revision-checked C# build command.
 
 FND-03 added the Rust CLI, C# packaging and SHA-256 package verification.
 Disabled AndroidFileServer for desktop cooks to prevent generated credentials.
+
+F02 added loopback and hosted process launch, server admission, replicated
+state, disconnected client HUD and connection failure feedback.

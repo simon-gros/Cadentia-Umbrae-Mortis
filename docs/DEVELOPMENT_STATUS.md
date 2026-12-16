@@ -2,7 +2,7 @@
 
 [Version](../version.json) · [Workflow and source revision](DEVELOPMENT.md)
 
-**Next: [F02](ROADMAP.md#f02--separate-client-and-server-responsibilities--requires-fnd-03)** — startup, admission and connection handling.
+**Next: [F03](ROADMAP.md#f03--establish-session-identity-and-recovery--requires-f02)** — connection, possession and rejoin.
 
 **[FND-02](ROADMAP.md#fnd-02--define-ownership-and-interfaces--requires-fnd-01) · documentation PASS.** Base fd0e46f. Reviewed [boundaries](ARCHITECTURE.md), [11 identity contracts](ONTOLOGY.md) and [lifecycle traces](NETWORK_ARCHITECTURE.md) for unique ownership, isolation, failed admission and cleanup. No implementation claim. Roll back by reverting the FND-02 commit.
 Camera and controls, density, party and reward rules and hosting provider remain open.
@@ -43,6 +43,20 @@ Doctor flagged missing Git LFS; built missing UnrealPak from pinned source.
 Windows and packaged gameplay NOT RUN. Repackage for any newer revision,
 including this handoff. Roll back by reverting FND-03 commits newest first.
 
-F02 base 8b12f47: Source, Config, Rust launcher and guides. Require headless
-readiness, graceful exit, invalid/occupied port rejection, rendered disconnected
-client and unreachable endpoint recovery; inspect target dependencies.
+**[F02](ROADMAP.md#f02--separate-client-and-server-responsibilities--requires-fnd-03) · Linux Development PASS.**
+Base 8b12f47, tested d6ee36284308ecd607caa03190e68b8eb11f1e2b.
+[Launch instructions](DEVELOPMENT.md#local-launch-f02). Source, Config, Rust and docs.
+Both packages verified. With DISPLAY and WAYLAND_DISPLAY unset, server local
+127.0.0.1:18771 5 logged CADENTIA_READY for Template_Default and ss confirmed
+loopback UDP. Capacity 6 and duplicate bind rejected. SIGTERM returned 143
+after driver shutdown, CADENTIA_STOP, engine teardown and port release;
+-ExecCmds=Quit on 18772 exited 0 after readiness and stop.
+Client -RenderOffscreen -ResX=960 -ResY=540 -ExecCmds=Shot showed disconnected
+address and Enter prompt. Separate -nullrhi -Endpoint=127.0.0.1:18771
+-ExecCmds=JoinMap after shutdown logged CADENTIA_JOIN_FAILED at 20 seconds.
+Validation tree: Saved/F02/{server,conflict,invalid,quit,client,retry}.log;
+client package Cadentia/Saved/Screenshots/LinuxClient/ScreenShot00000.png.
+Client WITH_SERVER_CODE=0, server UE_SERVER=1; strings -el found readiness only
+in server and disconnected/failure markers only in client. Rust tests and Clippy passed.
+Successful multiplayer, hosted networking and Windows NOT RUN. Revert F02
+handoff then d6ee362 to roll back. Repackage for a new revision.

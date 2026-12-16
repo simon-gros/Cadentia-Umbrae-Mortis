@@ -87,3 +87,20 @@ in Saved/Packages/<revision>/<target>/ with stamp.json. Verification recomputes
 SHA-256 for the game executable and cooked Paks directory and compares the build
 identity. A commit, even docs-only, requires fresh archives. This checks freshness,
 not authenticity; use trusted local archives and an unmodified pinned engine.
+
+## Local launch (F02)
+
+With matching verified archives, run `Rust/target/debug/cadentia server` in
+one terminal and `Rust/target/debug/cadentia client` in each of two others.
+The launcher starts separate processes, never a listen server. Default profile:
+local 127.0.0.1:7777 5. Clients start disconnected on Entry. Press Enter to
+join or retry after failure. The server loads Template_Default and reports
+CADENTIA_READY after StartPlay with its bound address. Stop the Linux server
+with SIGTERM and check CADENTIA_STOP before reusing the endpoint.
+
+Override either command with three positional arguments: profile, IPv4:port
+and capacity (1–5). For example: `cadentia server local 127.0.0.1:18771 3`.
+Use the same address for clients. Capacity is enforced only by the server.
+Local requires loopback. Hosted requires an explicit unicast address and reduces
+LogNet to warnings. Bind the server to its own interface; clients use the
+reachable endpoint. Use private test networks only: no authentication yet.
