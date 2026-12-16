@@ -9,10 +9,10 @@ public class Cadentia : ModuleRules
         string manifest = System.IO.Path.Combine(root, "Config/Gameplay.manifest");
         ExternalDependencies.Add(version);
         ExternalDependencies.Add(manifest);
-        using var metadata = System.Text.Json.JsonDocument.Parse(System.IO.File.ReadAllText(version));
-        string release = metadata.RootElement.GetProperty("version").GetString()!;
-        string hash = System.Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
-            System.Text.Encoding.UTF8.GetBytes(System.IO.File.ReadAllText(manifest).Trim())));
+        string release = EpicGames.Core.JsonObject.Read(new EpicGames.Core.FileReference(version)).GetStringField("version");
+        using var sha = System.Security.Cryptography.SHA256.Create();
+        string hash = System.BitConverter.ToString(sha.ComputeHash(
+            System.Text.Encoding.UTF8.GetBytes(System.IO.File.ReadAllText(manifest).Trim()))).Replace("-", "");
         PrivateDefinitions.Add($"CAD_RELEASE=\"{release}\"");
         PrivateDefinitions.Add($"CAD_CONTENT=\"{hash}\"");
         PCHUsage = PCHUsageMode.UseExplicitOrSharedPCHs;
