@@ -42,3 +42,7 @@ Rust tests and Clippy passed. Simulated driver exit 42 produced CLI exit 1.
 Doctor flagged missing Git LFS; built missing UnrealPak from pinned source.
 Windows and packaged gameplay NOT RUN. Repackage for any newer revision,
 including this handoff. Roll back by reverting FND-03 commits newest first.
+
+F02 base 8b12f47: Source, Config, Rust launcher and guides. Require headless
+readiness, graceful exit, invalid/occupied port rejection, rendered disconnected
+client and unreachable endpoint recovery; inspect target dependencies.

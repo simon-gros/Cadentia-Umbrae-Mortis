@@ -1,3 +1,4 @@
+mod launch;
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 use std::{
@@ -131,6 +132,9 @@ fn run() -> Result<()> {
     }
     let args: Vec<_> = env::args().skip(1).collect();
     let (action, name) = match args.as_slice() {
+        [a, rest @ ..] if a == "server" || a == "client" => {
+            return launch::launch(a == "server", rest);
+        }
         [a] if a == "doctor" => return doctor(),
         [a] if a == "status" => {
             println!("{}", source()?);
@@ -139,7 +143,7 @@ fn run() -> Result<()> {
         [a, n] if matches!(a.as_str(), "build" | "package" | "verify") => (a, n),
         _ => {
             return Err(
-                "usage: cadentia doctor | status | (build|package|verify) (client|server)".into(),
+                "usage: cadentia doctor | status | client | server | (build|package|verify) (client|server)".into(),
             );
         }
     };
