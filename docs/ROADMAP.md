@@ -65,6 +65,7 @@ Complete tasks in dependency order. Each task ends with observable evidence. A t
 **Pass when** a clean checkout produces Client and Server artifacts on the active desktop OS and opens the test level in the editor. Record exact commands and artifact paths. Track the other OS separately as NOT RUN until the machine is booted into it. This does not block development on the active OS.
 
 ### FND-03 · Unify development commands — requires F01
+**Linux Development: PASS.** [Validation evidence](DEVELOPMENT_STATUS.md).
 
 Create a Rust CLI in `Rust/` called `cadentia`. Implement `doctor`, `status`, `build client`, `build server` and `package` first. Delegate Unreal builds to the C# entry point. Add `server` and `client` with F02, `playtest --clients 2`, `test` and `diagnose` with F05, five-client tests with MP01 and `benchmark` with PERF01. These are planned interfaces.
 

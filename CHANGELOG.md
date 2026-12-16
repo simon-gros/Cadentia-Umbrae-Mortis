@@ -9,3 +9,6 @@ FND-02 defined identity lifetimes, source boundaries and session ownership.
 
 F01 added the Unreal project, Linux-tested Editor, Client and Server targets,
 server test starts and a revision-checked C# build command.
+
+FND-03 added the Rust CLI, C# packaging and SHA-256 package verification.
+Disabled AndroidFileServer for desktop cooks to prevent generated credentials.

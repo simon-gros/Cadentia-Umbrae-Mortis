@@ -2,7 +2,7 @@
 
 [Version](../version.json) · [Workflow and source revision](DEVELOPMENT.md)
 
-**Next: [FND-03](ROADMAP.md#fnd-03--unify-development-commands--requires-f01)** — Rust CLI and package validation.
+**Next: [F02](ROADMAP.md#f02--separate-client-and-server-responsibilities--requires-fnd-03)** — startup, admission and connection handling.
 
 **[FND-02](ROADMAP.md#fnd-02--define-ownership-and-interfaces--requires-fnd-01) · documentation PASS.** Base fd0e46f. Reviewed [boundaries](ARCHITECTURE.md), [11 identity contracts](ONTOLOGY.md) and [lifecycle traces](NETWORK_ARCHITECTURE.md) for unique ownership, isolation, failed admission and cleanup. No implementation claim. Roll back by reverting the FND-02 commit.
 Camera and controls, density, party and reward rules and hosting provider remain open.
@@ -29,6 +29,16 @@ never stage generated tokens. Rollback: revert F01 evidence then 4128caf.
 Windows SDK and builds, rendered play, runtime spawns and multiplayer NOT RUN.
 No package yet. Linux Git LFS missing; no project LFS objects required for this test.
 
-FND-03 in progress from 9797646: Rust/, Tools/Build.cs, ignore rules and
-workflow notes. Check clean builds and packaging, invalid prerequisites,
-failed builds and stale or changed artifact rejection.
+**[FND-03](ROADMAP.md#fnd-03--unify-development-commands--requires-f01) · Linux Development PASS.**
+Base 9797646. Tested a57f315eb0b2a948e0b1b933f45987acfe9c195d in a clean
+validation worktree with existing engine and incremental build caches.
+[CLI commands](DEVELOPMENT.md#cadentia-cli) built, cooked, archived and verified
+Client and Server. See Saved/Checks/{build,package,verify}-{client,server}.log
+and Saved/Packages/<tested SHA>/{Client,Server}/stamp.json in that worktree.
+193ff77 correctly rejected the first client archive after Android configuration
+and file-order logs changed Git status. Disabled AndroidFileServer for this desktop
+baseline and ignored only generated file-order logs. Both targets passed on retry.
+Rust tests and Clippy passed. Simulated driver exit 42 produced CLI exit 1.
+Doctor flagged missing Git LFS; built missing UnrealPak from pinned source.
+Windows and packaged gameplay NOT RUN. Repackage for any newer revision,
+including this handoff. Roll back by reverting FND-03 commits newest first.
