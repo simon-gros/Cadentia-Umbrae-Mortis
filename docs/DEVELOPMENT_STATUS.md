@@ -2,7 +2,7 @@
 
 [Version](../version.json) · [Workflow and source revision](DEVELOPMENT.md)
 
-**Next: [F03](ROADMAP.md#f03--establish-session-identity-and-recovery--requires-f02)** — connection, possession and rejoin. Include both join orders, abrupt loss and fresh rejoin, incompatible protocol and content checks, and last-player cleanup. Manual process control is sufficient until F05.
+**Next: [UI01](ROADMAP.md#ui01--make-the-multiplayer-state-visible--requires-f03)** — multiplayer menu and HUD. F04 is also eligible.
 
 **[FND-02](ROADMAP.md#fnd-02--define-ownership-and-interfaces--requires-fnd-01) · documentation PASS.** Base fd0e46f. Reviewed [boundaries](ARCHITECTURE.md), [11 identity contracts](ONTOLOGY.md) and [lifecycle traces](NETWORK_ARCHITECTURE.md) for unique ownership, isolation, failed admission and cleanup. No implementation claim. Roll back by reverting the FND-02 commit.
 Camera and controls, density, party and reward rules and hosting provider remain open.
@@ -64,3 +64,32 @@ handoff then d6ee362 to roll back. Repackage for a new revision.
 **README refresh · documentation only.** Base 02cbcad. Checked the story and design links, local previews at desktop and mobile widths, and the distinction between F02 tests and planned gameplay. No change to F03 or runtime behavior.
 
 **Roadmap revision 4 · planning only.** Base 44e34af on `docs/roadmap-r4-44e34af`. Scope includes ROADMAP.md, DEVELOPMENT_STATUS.md and the root changelog. Check task identifiers, dependencies, links, preserved evidence and the final diff. [The Last Crossing](ROADMAP.md#the-last-crossing) ties the playtests together. UX01, PERF02 and STORY01 are planned. No new runtime results or hosting changes. Revert this documentation commit to restore revision 3.
+
+**F03 · packaged Linux Development PASS.** Base 96fe9d3 (README 44e34af,
+data 958b59e), tested clean 89aff8cf945fcd6548dff4ad510c70feed7530af.
+Source/Cadentia, Config, README and docs. First build failed CS0012 at
+81a6a8e; switched to Unreal's JSON reader. Built, packaged and verified
+both roles with the FND-03 CLI. [Runtime commands](DEVELOPMENT.md#session-recovery-f03).
+One local map, two seats, no NPCs, NullRHI, loopback. Evidence in validation
+worktree Saved/F03/{1797409724,1797409791}/ with S.log, A/B*.log,
+Protocol.log, Content.log, client.json and server.json. See timeline.log,
+reverse.log, check.sh and reverse.sh in parent. UTC 2026-12-16.
+Executable SHA-256 client 8f822c85325a0258c5b2055fadfcc0023594b5800bdace0c1be1d45289ab5837,
+server 941ecf501f23e6e689c831804f1be05864ccdb511068550b4f2f4d4a104e9305.
+
+- PASS 08:28:49 A→B and 08:29:56 B→A. Client views matched server
+  instance, session, player and locally controlled pawn plus both roster pairs.
+- PASS SIGKILL B: cleanup observed after 8.094 and 8.088 seconds (8 s
+  timeout, 200 ms sampling, 30 s bound). One seat and pawn remained.
+  A retained its session and pawn. B2 restored two seats and two pawns.
+  First run platform overrode B's name; second confirmed identical name
+  at login with new connection, session, player and pawn. Old controller
+  and pawn destroyed, no identity transfer. No gameplay action RPCs yet;
+  adversarial stale input replay NOT RUN.
+- PASS protocol then content rejection before spawn (08:29:02 first run);
+  both clients logged specific errors, B3 then joined A. Seven distinct
+  admissions, seven releases, two refusals per run.
+- PASS zero seats and pawns after final logout, clean A3 admission and
+  return to zero. Server stopped at 08:29:09 and 08:30:16.
+- Windows, rendered multiplayer and movement NOT RUN. Revert F03 commits
+  newest first through 81a6a8e to roll back. Repackage for current HEAD.

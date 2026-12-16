@@ -134,8 +134,8 @@ There’s no public build or release date yet. The repository contains an early 
 
 | Stage | What it covers |
 | --- | --- |
-| **Tested on Linux** | The packaged server starts and shuts down. The client shows a connection screen and reports a failed join when the server is offline. |
-| **Next up** | Connect successfully, give each player control of the right character and recover that identity after reconnecting. |
+| **Tested on Linux** | Two packaged clients joined a dedicated server, agreed on pawn ownership and recovered from an abrupt disconnect. Rejoining gives a fresh pawn. |
+| **Next up** | Make the multiplayer state visible in the menu and HUD. |
 | **First playable goal · v0.1.0** | One person controls a Paladin and an automated partner plays the other on the same computer. Clear the encounter together, heal an ally and recover from defeat. |
 | **Later tests** | Verify Windows separately, expand to five players per map and test ten simultaneous maps with enemies active. Android and iOS follow desktop development. |
 

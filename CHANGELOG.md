@@ -2,6 +2,9 @@
 
 ## Unreleased · 2026-12-16
 
+F03 added compatibility checks, server-issued session and pawn identities,
+replicated roster diagnostics and fresh-spawn rejoin. Both Linux join orders passed.
+
 FND-01 established the [development workflow](docs/DEVELOPMENT.md), version source,
 decision records and handoff. No runtime or asset changes.
 

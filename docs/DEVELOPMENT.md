@@ -104,3 +104,26 @@ Use the same address for clients. Capacity is enforced only by the server.
 Local requires loopback. Hosted requires an explicit unicast address and reduces
 LogNet to warnings. Bind the server to its own interface; clients use the
 reachable endpoint. Use private test networks only: no authentication yet.
+
+## Session recovery (F03)
+
+Use the F02 launcher. Each successful admission gets a new connection number,
+owner-only session ID, public player ID and pawn. Rejoining restores only the
+current replicated encounter and roster, not the departed pawn, account or
+inventory. Names are labels. Session IDs are correlation values, not credentials.
+The encounter ID scopes this single-encounter test instance. No retirement yet.
+
+Both roles compile version.json, protocol 1 and SHA-256 of the trimmed UTF-8
+Config/Gameplay.manifest. Maintain that declaration when shared gameplay changes;
+it does not scan assets or authenticate clients. Bump protocol for incompatible
+wire changes. Package freshness still requires matching Git HEAD independently.
+
+For Linux Development tests, launch the verified server with
+`cadentia server local 127.0.0.1:18803 2`. Run each packaged CadentiaClient
+with a separate -UserDir and stdout log, using
+`-nullrhi -unattended -nosound -NoSplash -stdout -FullStdOutLogOutput -TraceRoster -Endpoint=127.0.0.1:18803 -ExecCmds=JoinMap`.
+Add -BadProtocol or -BadContent separately for rejection fixtures. Compare CAD_VIEW
+sorted player:pawn pairs and owner IDs against CAD_JOIN. SIGKILL B and wait for
+CAD_LEAVE before restarting; use SIGTERM for normal exits. Bound each observation
+to 150 checks at 200 ms. Run both orders; check actual login names, not -name
+(the platform may override it). Keep separate logs and both package stamps.

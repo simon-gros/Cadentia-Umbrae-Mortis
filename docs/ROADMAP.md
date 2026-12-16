@@ -84,18 +84,18 @@ Create a Rust CLI in `Rust/` called `cadentia`. Implement `doctor`, `status`, `b
 
 ### F03 · Establish session identity and recovery — requires F02
 
-- [ ] Implement direct connection, build and content compatibility checks, server-assigned session and player IDs, possession, disconnect cleanup and rejoin. Separate session identity from any future permanent account ID.
-- [ ] Specify what a reconnect restores. For the prototype, release the old pawn on disconnect and issue a fresh spawn on readmission. A display name alone never grants access to prior state.
-- [ ] Replicate current world state for late arrivals. Keep transient effects separate so joining clients do not replay old events. Add structured logs with build, session, player and event IDs. Exclude secrets.
+- [x] Implement direct connection, build and content compatibility checks, server-assigned session and player IDs, possession, disconnect cleanup and rejoin. Separate session identity from any future permanent account ID.
+- [x] Specify what a reconnect restores. For the prototype, release the old pawn on disconnect and issue a fresh spawn on readmission. A display name alone never grants access to prior state.
+- [x] Replicate current world state for late arrivals. Keep transient effects separate so joining clients do not replay old events. Add structured logs with build, session, player and event IDs. Exclude secrets.
 
 **Pass when** two packaged clients receive distinct pawns, one leaves and rejoins without a duplicate, and an incompatible client receives a clear rejection before spawning. The other player stays connected throughout.
 
 **Compatibility.** Record the public version, network protocol and gameplay content identity separately. Compare the shared gameplay manifest across roles, since client and server binaries have different hashes. Introduce a separate save schema version with R01. A documentation edit alone does not break compatibility.
 
-- [ ] **Join in both orders.** Launch one packaged dedicated server and two separate clients on loopback. Run A then B, then B then A. On the server record the instance, connection, player and pawn IDs. Both clients must observe the same two players. Each controls exactly its own pawn.
-- [ ] **Lose a client abruptly.** Terminate B without a normal logout. During the configured disconnect timeout, A continues playing. After cleanup the server has one occupied seat and no pawn belonging to the departed connection. Rejoin using the same display name. B receives a fresh pawn and connection. Exactly two seats are occupied again. No action from the old connection can affect the new pawn.
-- [ ] **Refuse an incompatible join.** Use a controlled test build or fixture with a mismatched protocol, then a mismatched gameplay content manifest. Reject each before creating a pawn. Log the reason and show a useful message. A valid connection can still take the seat. Repeat with the original compatible pair.
-- [ ] **Release the last player.** Disconnect everyone. Verify zero connected players and zero player-owned pawns. A new join starts cleanly. Leave automatic process retirement for INST01.
+- [x] **Join in both orders.** Launch one packaged dedicated server and two separate clients on loopback. Run A then B, then B then A. On the server record the instance, connection, player and pawn IDs. Both clients must observe the same two players. Each controls exactly its own pawn.
+- [x] **Lose a client abruptly.** Terminate B without a normal logout. During the configured disconnect timeout, A continues playing. After cleanup the server has one occupied seat and no pawn belonging to the departed connection. Rejoin using the same display name. B receives a fresh pawn and connection. Exactly two seats are occupied again. No action from the old connection can affect the new pawn.
+- [x] **Refuse an incompatible join.** Use a controlled test build or fixture with a mismatched protocol, then a mismatched gameplay content manifest. Reject each before creating a pawn. Log the reason and show a useful message. A valid connection can still take the seat. Repeat with the original compatible pair.
+- [x] **Release the last player.** Disconnect everyone. Verify zero connected players and zero player-owned pawns. A new join starts cleanly. Leave automatic process retirement for INST01.
 
 **Minimum evidence.** One server log, two separate client logs, package identities, the connection timeline and a verdict for each assertion. Include a bounded timeout for every wait and the observed cleanup duration. Label a missing observation INCONCLUSIVE. F03 may use manual process control until F05 automates it.
 
