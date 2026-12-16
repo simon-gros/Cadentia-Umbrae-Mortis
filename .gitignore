@@ -8,3 +8,4 @@ DerivedDataCache/
 *.slnx
 Tools/**/bin/
 Tools/**/obj/
+/Rust/target/

@@ -28,3 +28,7 @@ never stage generated tokens. Rollback: revert F01 evidence then 4128caf.
 
 Windows SDK and builds, rendered play, runtime spawns and multiplayer NOT RUN.
 No package yet. Linux Git LFS missing; no project LFS objects required for this test.
+
+FND-03 in progress from 9797646: Rust/, Tools/Build.cs, ignore rules and
+workflow notes. Check clean builds and packaging, invalid prerequisites,
+failed builds and stale or changed artifact rejection.
