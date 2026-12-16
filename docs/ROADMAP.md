@@ -1,6 +1,8 @@
 # Cadentia Umbrae Mortis
 ## Master development roadmap for coding agents
+16 December 2026 · Revision 3 · [Current assignment and evidence](DEVELOPMENT_STATUS.md) · [Workflow](DEVELOPMENT.md)
 
+[Foundations](#0-development-foundations) · [Build and multiplayer](#1-foundation) · [Encounter](#2-first-playable-encounter) · [Capacity](#3-multiplayer-capacity-and-hosting) · [Persistence](#4-persistent-play-and-release) · [Agent rules](#5-how-coding-agents-should-work)
 16 December 2026 · Revision 3 · Implementation pending · Start at FND-01
 
 **First playable milestone · v0.1.0.** On one workstation, launch a headless server and two packaged clients on the same OS. One tester controls a Paladin while automation drives the other through normal client inputs. Enter the starting map, fight the Scavenger, Swordsman and Bowyer, heal an ally, recover from defeat and complete a shared encounter. A local pass is sufficient for this milestone.
@@ -35,9 +37,9 @@ Start with Linux and Windows desktop clients and local dedicated hosting on both
 
 ### FND-01 · Establish the agent workflow
 
-- [ ] Inspect existing instructions, project files and design documents. Reconcile this roadmap with the checkout. Preserve existing instructions and the Game Data Sheet.
-- [ ] Establish root `AGENTS.md`, `version.json` and `CHANGELOG.md`. Under `docs/`, maintain `ROADMAP.md`, `DEVELOPMENT_STATUS.md` and `DEVELOPMENT.md`. Use a single authoritative task list. Status entries link to it and record blockers, latest tested commit and next task.
-- [ ] For each architectural decision in `docs/Decisions/`, record context, options, chosen approach, consequences and a trigger for reconsideration. Start with server authority, one process per active map and provider-independent hosting.
+- [x] Inspect existing instructions, project files and design documents. Reconcile this roadmap with the checkout. Preserve existing instructions and the Game Data Sheet.
+- [x] Establish root `AGENTS.md`, `version.json` and `CHANGELOG.md`. Under `docs/`, maintain `ROADMAP.md`, `DEVELOPMENT_STATUS.md` and `DEVELOPMENT.md`. Use a single authoritative task list. Status entries link to it and record blockers, latest tested commit and next task.
+- [x] For each architectural decision in `docs/Decisions/`, record context, options, chosen approach, consequences and a trigger for reconsideration. Start with server authority, one process per active map and provider-independent hosting.
 
 **Pass when** a new agent can identify the current version, first unblocked task, allowed scope and evidence needed without reading chat history. Check links and duplicate task IDs. Keep this assignment documentation-only.
 
@@ -220,6 +222,6 @@ Proposed test duration is 15 minutes per step and one hour at peak. Exercise com
 4. Run relevant checks and repeat the relevant multiplayer checks. Report PASS, FAIL, BLOCKED, INCONCLUSIVE or NOT RUN per platform. Preserve failures and identify the first reproducible step.
 5. Hand off the commit, changed files, exact commands, build IDs, test artifacts, unresolved risks, rollback steps and next eligible task. Mark a task complete only when its exit test has evidence.
 
-### First coding-agent assignment
+### Original kickoff brief (completed)
 
 > Start FND-01 in simon-gros/Cadentia-Umbrae-Mortis. Inspect the repository and existing design documents. Establish the agent instructions, version source, change history, roadmap index and status handoff. Preserve existing work. Record the five-player map limit, ten-map target, single-workstation workflow and €100 monthly ceiling. Check document links and task IDs. Report changed files, unresolved decisions and the next assignment, FND-02. Leave implementation, asset imports and hosting untouched in this task.
