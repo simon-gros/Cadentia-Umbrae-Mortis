@@ -2,9 +2,9 @@
 
 [Version](../version.json) · [Workflow and source revision](DEVELOPMENT.md)
 
-**Next: [FND-02](ROADMAP.md#fnd-02--define-ownership-and-interfaces--requires-fnd-01)** — unblocked.
-Own docs/ARCHITECTURE.md, docs/ONTOLOGY.md and docs/NETWORK_ARCHITECTURE.md.
-Trace authority, isolation and cleanup before adding runtime code.
+**Next: [F01](ROADMAP.md#f01--establish-a-reproducible-build--requires-fnd-02)** — Linux build and editor validation.
+
+**[FND-02](ROADMAP.md#fnd-02--define-ownership-and-interfaces--requires-fnd-01) · documentation PASS.** Base fd0e46f. Reviewed [boundaries](ARCHITECTURE.md), [11 identity contracts](ONTOLOGY.md) and [lifecycle traces](NETWORK_ARCHITECTURE.md) for unique ownership, isolation, failed admission and cleanup. No implementation claim. Roll back by reverting the FND-02 commit.
 Camera and controls, density, party and reward rules and hosting provider remain open.
 
 **[FND-01](ROADMAP.md#fnd-01--establish-the-agent-workflow) · Linux documentation PASS.**

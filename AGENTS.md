@@ -14,3 +14,6 @@ Do not provision hosting as part of local development.
 
 Test both success and failure. Update status and [history](CHANGELOG.md);
 mark complete only with evidence for the roadmap exit condition.
+
+After each completed roadmap task, sync with origin/main, merge into main,
+push and verify the remote SHA. Never force-push or merge failing work.

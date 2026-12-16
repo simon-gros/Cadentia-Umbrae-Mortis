@@ -45,10 +45,10 @@ Start with Linux and Windows desktop clients and local dedicated hosting on both
 
 ### FND-02 · Define ownership and interfaces — requires FND-01
 
-- [ ] In `docs/ARCHITECTURE.md`, `ONTOLOGY.md` and `NETWORK_ARCHITECTURE.md`, define account, character, connection, party, map template, running instance, encounter, entity, ability, item and effect. Specify ID lifetime, owner, replicated fields, persistence and cleanup.
-- [ ] Trace join, action, disconnect and last-player exit. The Rust manager allocates a process and endpoint. The Unreal server owns simulation, admission limits and replicated results. Rust services own durable writes to PostgreSQL when introduced. Clients submit requests and display outcomes. Keep credentials and database access off clients.
-- [ ] Plan C++ boundaries for core types, client, server, gameplay, AI, UI and tests under `Source/`. Add modules when needed. Use UMG and Blueprints for presentation, animation and configuration. Keep authoritative rules in C++.
-- [ ] Assign each guide to its first implementation task. F05 owns `TESTING.md`, UI01 owns `UI_HUD_ARCHITECTURE.md`, A01 owns `ASSET_PIPELINE.md`, PERF01 owns `PERFORMANCE_BUDGET.md` and H01 owns `DEPLOYMENT.md`.
+- [x] In `docs/ARCHITECTURE.md`, `ONTOLOGY.md` and `NETWORK_ARCHITECTURE.md`, define account, character, connection, party, map template, running instance, encounter, entity, ability, item and effect. Specify ID lifetime, owner, replicated fields, persistence and cleanup.
+- [x] Trace join, action, disconnect and last-player exit. The Rust manager allocates a process and endpoint. The Unreal server owns simulation, admission limits and replicated results. Rust services own durable writes to PostgreSQL when introduced. Clients submit requests and display outcomes. Keep credentials and database access off clients.
+- [x] Plan C++ boundaries for core types, client, server, gameplay, AI, UI and tests under `Source/`. Add modules when needed. Use UMG and Blueprints for presentation, animation and configuration. Keep authoritative rules in C++.
+- [x] Assign each guide to its first implementation task. F05 owns `TESTING.md`, UI01 owns `UI_HUD_ARCHITECTURE.md`, A01 owns `ASSET_PIPELINE.md`, PERF01 owns `PERFORMANCE_BUDGET.md` and H01 owns `DEPLOYMENT.md`.
 
 **Pass when** the documents identify exactly one authority for each state transition and explain how two copies of the same map stay isolated. Record unresolved product decisions explicitly.
 
