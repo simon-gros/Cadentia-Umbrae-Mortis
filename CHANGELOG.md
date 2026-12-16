@@ -2,6 +2,8 @@
 
 ## Unreleased · 2026-12-16
 
+Documented [The Last Crossing](docs/LAST_CROSSING.md) with a numbered concept image, two spawn routes, the mill encounter, terrain production steps and proposed playtests.
+
 F03 added compatibility checks, server-issued session and pawn identities,
 replicated roster diagnostics and fresh-spawn rejoin. Both Linux join orders passed.
 

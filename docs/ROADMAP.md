@@ -167,6 +167,8 @@ Run perception, movement, target selection and attack decisions on the server. S
 
 ### The Last Crossing
 
+See the [first playable map and numbered route key](LAST_CROSSING.md) for the proposed mill approach, courtyard layout and terrain workflow.
+
 Start with a pair of spawn points and one shared object on the test level. Reuse its player roles and checks on the real terrain. The ferry story is a later design experiment. It does not delay v0.1.0.
 
 | Add to | Action | Observable result |

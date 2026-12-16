@@ -2,6 +2,8 @@
 
 [Version](../version.json) · [Workflow and source revision](DEVELOPMENT.md)
 
+**[First playable map](LAST_CROSSING.md) · design only.** Base 9b84ea5 on `docs/last-crossing-9b84ea5`. Scope covers the guide, numbered SVG, roadmap link, status and changelog. Check the rendered route key, relative links and unchanged task gates. No map, runtime tests or A01 completion claimed.
+
 **Next: [UI01](ROADMAP.md#ui01--make-the-multiplayer-state-visible--requires-f03)** — multiplayer menu and HUD. F04 is also eligible.
 
 **[FND-02](ROADMAP.md#fnd-02--define-ownership-and-interfaces--requires-fnd-01) · documentation PASS.** Base fd0e46f. Reviewed [boundaries](ARCHITECTURE.md), [11 identity contracts](ONTOLOGY.md) and [lifecycle traces](NETWORK_ARCHITECTURE.md) for unique ownership, isolation, failed admission and cleanup. No implementation claim. Roll back by reverting the FND-02 commit.
