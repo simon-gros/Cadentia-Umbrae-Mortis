@@ -16,5 +16,6 @@ public:
     virtual void PostLogin(APlayerController* Player) override;
     virtual void PreLogin(const FString& Options, const FString& Address, const FUniqueNetIdRepl& Id, FString& Error) override;
     int32 Capacity = 5;
+    TSet<FGuid> ActiveSessions;
     virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
 };

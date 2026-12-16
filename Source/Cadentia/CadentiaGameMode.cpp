@@ -91,7 +91,7 @@ void ACadentiaGameMode::PreLogin(const FString& Options, const FString& Address,
 }
 
 #if WITH_SERVER_CODE
-static void TraceSeat(UWorld* World, const TCHAR* Action, ACadentiaPlayerState* State)
+static void TraceSeat(UWorld* World, const TCHAR* Action, ACadentiaPlayerState* State, int32 Seats)
 {
     int32 Pawns = 0;
     for (TActorIterator<ACadentiaPawn> It(World); It; ++It) ++Pawns;
@@ -101,7 +101,7 @@ static void TraceSeat(UWorld* World, const TCHAR* Action, ACadentiaPlayerState* 
         Action, *FGuid::NewGuid().ToString(), *Snapshot.EncounterId.ToString(), TEXT(CAD_RELEASE),
         Cadentia::Protocol, TEXT(CAD_CONTENT), State->GetPlayerId(), *State->SessionId.ToString(),
         *State->PublicId.ToString(), Pawn ? *Pawn->PawnId.ToString() : TEXT("none"),
-        World->GetAuthGameMode()->GetNumPlayers(), Pawns);
+        Seats, Pawns);
 }
 #endif
 
@@ -113,8 +113,9 @@ void ACadentiaGameMode::PostLogin(APlayerController* Player)
     auto* State = Player->GetPlayerState<ACadentiaPlayerState>();
     State->PublicId = FGuid::NewGuid();
     State->SessionId = FGuid::NewGuid();
+    ActiveSessions.Add(State->SessionId);
     GetGameState<ACadentiaState>()->Encounter.bActive = true;
-    TraceSeat(GetWorld(), TEXT("JOIN"), State);
+    TraceSeat(GetWorld(), TEXT("JOIN"), State, ActiveSessions.Num());
 #endif
 }
 
@@ -124,8 +125,9 @@ void ACadentiaGameMode::Logout(AController* Exiting)
 #if WITH_SERVER_CODE
     auto* State = Exiting->GetPlayerState<ACadentiaPlayerState>();
     if (!IsRunningDedicatedServer() || !State || !State->SessionId.IsValid()) return;
-    GetGameState<ACadentiaState>()->Encounter.bActive = GetNumPlayers() > 0;
-    TraceSeat(GetWorld(), TEXT("LEAVE"), State);
+    ActiveSessions.Remove(State->SessionId);
+    GetGameState<ACadentiaState>()->Encounter.bActive = !ActiveSessions.IsEmpty();
+    TraceSeat(GetWorld(), TEXT("LEAVE"), State, ActiveSessions.Num());
     State->SessionId.Invalidate();
 #endif
 }
