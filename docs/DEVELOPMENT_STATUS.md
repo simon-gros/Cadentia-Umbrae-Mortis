@@ -2,7 +2,7 @@
 
 [Version](../version.json) · [Workflow and source revision](DEVELOPMENT.md)
 
-**In progress: [F01](ROADMAP.md#f01--establish-a-reproducible-build--requires-fnd-02)** — Linux build and editor validation.
+**Next: [FND-03](ROADMAP.md#fnd-03--unify-development-commands--requires-f01)** — Rust CLI and package validation.
 
 **[FND-02](ROADMAP.md#fnd-02--define-ownership-and-interfaces--requires-fnd-01) · documentation PASS.** Base fd0e46f. Reviewed [boundaries](ARCHITECTURE.md), [11 identity contracts](ONTOLOGY.md) and [lifecycle traces](NETWORK_ARCHITECTURE.md) for unique ownership, isolation, failed admission and cleanup. No implementation claim. Roll back by reverting the FND-02 commit.
 Camera and controls, density, party and reward rules and hosting provider remain open.
@@ -15,9 +15,16 @@ anchors, unique heading/table task IDs, version JSON and git diff --cached --che
 External URLs not qualified. Latest checked documentation commit: see
 `git log -1 --format=%H --grep='^FND-01:'`. Roll back with git revert of that commit.
 
-No tested game commit, build ID or package. Linux and Windows runtime: NOT RUN.
-Linux git lfs version failed (extension absent); resolve before binary asset work.
-Windows prerequisites NOT RUN.
+**[F01](ROADMAP.md#f01--establish-a-reproducible-build--requires-fnd-02) · Linux Development PASS.**
+Base 71e0be5; tested 4128caf2d2153cd627cf0a06c315764463519907 in a fresh
+detached worktree with an existing source engine (local engine changes present).
+Project descriptor, Source, Config, Content placeholder, Tools and ignore rules.
+[Commands and output locations](DEVELOPMENT.md#building-from-source-f01).
+Editor, Client and Server succeeded; both executables verified. NullRHI editor
+loaded Template_Default with 0 map errors and 0 warnings. Shipping Editor rejected
+with exit 2. Evidence: Saved/Checks/{Editor,Client,Server}.log and Saved/Logs/Cadentia.log
+in the validation tree. Discard editor-generated Android settings and input defaults;
+never stage generated tokens. Rollback: revert F01 evidence then 4128caf.
 
-F01 base 71e0be5: own project descriptor, Source, Config, Content, Tools,
-ignore rules and build notes. Require clean Client/Server builds and editor map load.
+Windows SDK and builds, rendered play, runtime spawns and multiplayer NOT RUN.
+No package yet. Linux Git LFS missing; no project LFS objects required for this test.

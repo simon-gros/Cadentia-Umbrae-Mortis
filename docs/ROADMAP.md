@@ -58,9 +58,9 @@ Complete tasks in dependency order. Each task ends with observable evidence. A t
 
 ### F01 · Establish a reproducible build — requires FND-02
 
-- [ ] Inspect the actual checkout, existing targets, project files, LFS objects and repository instructions. Record missing prerequisites separately for Linux and Windows. Preserve existing work.
-- [ ] Pin the Unreal source revision and record the bundled compiler, .NET SDK, Rust toolchain and platform SDKs. Provide a single documented C# build entry point with platform, target and configuration arguments.
-- [ ] Create or verify the Unreal project and separate Editor, Client and Server targets together. Start with a minimal test level, two spawn points and distinct client and server defaults. Exclude build products and local settings from Git.
+- [x] Inspect the actual checkout, existing targets, project files, LFS objects and repository instructions. Record missing prerequisites separately for Linux and Windows. Preserve existing work.
+- [x] Pin the Unreal source revision and record the bundled compiler, .NET SDK, Rust toolchain and platform SDKs. Provide a single documented C# build entry point with platform, target and configuration arguments.
+- [x] Create or verify the Unreal project and separate Editor, Client and Server targets together. Start with a minimal test level, two spawn points and distinct client and server defaults. Exclude build products and local settings from Git.
 
 **Pass when** a clean checkout produces Client and Server artifacts on the active desktop OS and opens the test level in the editor. Record exact commands and artifact paths. Track the other OS separately as NOT RUN until the machine is booted into it. This does not block development on the active OS.
 
