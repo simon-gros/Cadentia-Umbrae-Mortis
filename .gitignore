@@ -9,3 +9,4 @@ DerivedDataCache/
 Tools/**/bin/
 Tools/**/obj/
 /Rust/target/
+/Build/*/FileOpenOrder/*.log

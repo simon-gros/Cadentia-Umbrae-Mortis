@@ -194,3 +194,41 @@ fn main() {
         std::process::exit(1)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn qualification_checks_inputs_and_artifacts() -> Result<()> {
+        let dir = env::temp_dir().join(format!("cadentia-{}", std::process::id()));
+        fs::create_dir(&dir)?;
+        let platform = dir.join("LinuxClient/Cadentia");
+        let game = platform
+            .join("Binaries")
+            .join(PLATFORM)
+            .join(format!("CadentiaClient{}", env::consts::EXE_SUFFIX));
+        let pak = platform.join("Content/Paks/test.pak");
+        fs::create_dir_all(game.parent().unwrap())?;
+        fs::create_dir_all(pak.parent().unwrap())?;
+        let state = json!({"dirty":false,"engine":"abc","revision":"123","configuration":"Development","platform":PLATFORM});
+        fs::write(&game, b"client")?;
+        assert!(manifest(&dir, "Client", state.clone()).is_err());
+        fs::write(&pak, b"content")?;
+        let stamp = manifest(&dir, "Client", state.clone())?;
+        fs::write(dir.join("stamp.json"), serde_json::to_vec(&stamp)?)?;
+        verify(&dir, "Client", state.clone())?;
+        assert!(verify(&dir, "Server", state.clone()).is_err());
+        for key in ["revision", "engine", "configuration", "platform", "dirty"] {
+            let mut other = state.clone();
+            other[key] = json!("changed");
+            assert!(verify(&dir, "Client", other).is_err());
+        }
+        fs::write(&game, b"changed")?;
+        assert!(verify(&dir, "Client", state.clone()).is_err());
+        fs::write(&game, b"client")?;
+        fs::write(&pak, b"changed")?;
+        assert!(verify(&dir, "Client", state).is_err());
+        fs::remove_dir_all(dir)?;
+        Ok(())
+    }
+}

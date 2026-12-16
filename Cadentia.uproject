@@ -1,6 +1,9 @@
 {
     "FileVersion": 3,
     "EngineAssociation": "",
+    "Plugins": [
+        { "Name": "AndroidFileServer", "Enabled": false }
+    ],
     "Modules": [
         { "Name": "Cadentia", "Type": "Runtime", "LoadingPhase": "Default" }
     ]

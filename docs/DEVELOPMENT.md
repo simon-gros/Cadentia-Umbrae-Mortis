@@ -57,3 +57,33 @@ The editor and server use the engine test floor; server GameMode adds two
 runtime starts. Client startup uses Entry instead of joining automatically.
 On Windows use Win64 instead of Linux for builds; Windows SDK and toolset
 remain unverified. Shipping Editor is invalid and should return 2.
+
+## Cadentia CLI
+
+From the repository root with UE_ROOT set as above:
+
+```sh
+cargo build --locked --manifest-path Rust/Cargo.toml
+c=Rust/target/debug/cadentia
+$c doctor
+$c status
+$c build client
+$c build server
+$c package client
+$c package server
+$c verify client
+$c verify server
+```
+
+Doctor checks tool availability, .NET major version and the engine pin.
+Install Git LFS before importing assets. For a Linux source build missing UnrealPak:
+`bash "$UE_ROOT/Engine/Build/BatchFiles/Linux/Build.sh" UnrealPak Linux Development`.
+Build and package use host Development targets via Tools/Build.cs. Package also
+builds the editor, then cooks, stages and archives with RunUAT. Keep the checkout
+clean. A failed archive is not reused: move that target directory aside before retrying.
+
+Verify both targets at the same clean Git HEAD before testing. Each archive lives
+in Saved/Packages/<revision>/<target>/ with stamp.json. Verification recomputes
+SHA-256 for the game executable and cooked Paks directory and compares the build
+identity. A commit, even docs-only, requires fresh archives. This checks freshness,
+not authenticity; use trusted local archives and an unmodified pinned engine.
