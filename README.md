@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/cover.jpg" alt="Cadentia Umbrae Mortis cover: a hooded reaper with a scythe above the title in gold on black" width="100%">
+</p>
+
 # Cadentia Umbrae Mortis
 
 *Latin: "The Falling of the Shadow of Death"*
