@@ -1,15 +1,17 @@
 # Cadentia Umbrae Mortis
 ## Master development roadmap for coding agents
-16 December 2026 · Revision 3 · [Current assignment and evidence](DEVELOPMENT_STATUS.md) · [Workflow](DEVELOPMENT.md)
+16 December 2026 · Revision 4 · [Current assignment and evidence](DEVELOPMENT_STATUS.md) · [Workflow](DEVELOPMENT.md)
 
 [Foundations](#0-development-foundations) · [Build and multiplayer](#1-foundation) · [Encounter](#2-first-playable-encounter) · [Capacity](#3-multiplayer-capacity-and-hosting) · [Persistence](#4-persistent-play-and-release) · [Agent rules](#5-how-coding-agents-should-work)
-16 December 2026 · Revision 3 · Implementation pending · Start at FND-01
+
 
 **First playable milestone · v0.1.0.** On one workstation, launch a headless server and two packaged clients on the same OS. One tester controls a Paladin while automation drives the other through normal client inputs. Enter the starting map, fight the Scavenger, Swordsman and Bowyer, heal an ally, recover from defeat and complete a shared encounter. A local pass is sufficient for this milestone.
 
 **Capacity target.** Enforce five players per map. Aim for ten simultaneous map instances and 50 connected players with enemy AI active. Verify the target under load before advertising it. Keep total hosting expenditure within **€100 per month** including taxes and ancillary services. No cloud purchase is required to begin.
 
 **First engineering goal.** Prove that a headless server and two separate client processes can maintain a consistent world on a test level. Do this before the art pipeline, character progression or cloud provisioning becomes a dependency.
+
+**Revision 4.** Follow the [current assignment](DEVELOPMENT_STATUS.md). Extend [The Last Crossing](#the-last-crossing) as each system lands. UX01, PERF02 and STORY01 are separate assignments outside the v0.1.0 acceptance criteria. [Research notes](#6-engineering-references) explain the changes.
 
 ### Project baseline
 
@@ -88,6 +90,15 @@ Create a Rust CLI in `Rust/` called `cadentia`. Implement `doctor`, `status`, `b
 
 **Pass when** two packaged clients receive distinct pawns, one leaves and rejoins without a duplicate, and an incompatible client receives a clear rejection before spawning. The other player stays connected throughout.
 
+**Compatibility.** Record the public version, network protocol and gameplay content identity separately. Compare the shared gameplay manifest across roles, since client and server binaries have different hashes. Introduce a separate save schema version with R01. A documentation edit alone does not break compatibility.
+
+- [ ] **Join in both orders.** Launch one packaged dedicated server and two separate clients on loopback. Run A then B, then B then A. On the server record the instance, connection, player and pawn IDs. Both clients must observe the same two players. Each controls exactly its own pawn.
+- [ ] **Lose a client abruptly.** Terminate B without a normal logout. During the configured disconnect timeout, A continues playing. After cleanup the server has one occupied seat and no pawn belonging to the departed connection. Rejoin using the same display name. B receives a fresh pawn and connection. Exactly two seats are occupied again. No action from the old connection can affect the new pawn.
+- [ ] **Refuse an incompatible join.** Use a controlled test build or fixture with a mismatched protocol, then a mismatched gameplay content manifest. Reject each before creating a pawn. Log the reason and show a useful message. A valid connection can still take the seat. Repeat with the original compatible pair.
+- [ ] **Release the last player.** Disconnect everyone. Verify zero connected players and zero player-owned pawns. A new join starts cleanly. Leave automatic process retirement for INST01.
+
+**Minimum evidence.** One server log, two separate client logs, package identities, the connection timeline and a verdict for each assertion. Include a bounded timeout for every wait and the observed cleanup duration. Label a missing observation INCONCLUSIVE. F03 may use manual process control until F05 automates it.
+
 ### UI01 · Make the multiplayer state visible — requires F03
 
 Build a main menu, endpoint selection, Paladin selection, graphics and audio settings, and a scalable HUD. Show the local player, party, connection state and actionable join errors. Use a proposed isometric camera with configurable zoom. Add health, abilities and cooldowns as P01–P02 supply real data.
@@ -108,7 +119,11 @@ Build a main menu, endpoint selection, Paladin selection, graphics and audio set
 - [ ] Run normal conditions and a proposed degraded profile of 120 ms round-trip latency and 1% packet loss. Record measured conditions, corrections, disconnects, server frame time, memory and bandwidth per player.
 - [ ] Run all three processes on one machine. Use a common map instance ID, distinct player and connection IDs, separate client profiles, logs and window positions. Run Linux server + two Linux clients in one session and Windows server + two Windows clients in another when available. If GPU resources are limited, reduce window resolution and cap frame rates. Keep editor tests for fast iteration and packaged tests for release evidence.
 
-**Foundation gate.** Require three consecutive clean runs per network profile on the active OS, with no crashes, duplicate actors, lost ownership or persistent state disagreement. Save the build IDs and machine-readable results. These are proposed initial thresholds. Measure performance before claiming capacity.
+**Diagnostic profiles.** For diagnosis, run reordering, duplication and a temporary interruption **separately**. First impair B alone, then reverse roles. Verify effective conditions in each run. Record whether delay is configured per direction or end to end. Avoid accidentally applying the same delay twice.
+
+Use a separate test for repeated application requests. Duplicated network packets can be discarded before gameplay observes them. Where a symptom occurs, retain action ID, server tick, state revision and both client observations. Never subtract timestamps from different machines without a shared reference.
+
+**Foundation gate.** Require three consecutive clean runs for each baseline profile (normal and 120 ms round-trip with 1% loss) on the active OS, with no crashes, duplicate actors, lost ownership or persistent state disagreement. Save the build IDs and machine-readable results. These are proposed initial thresholds. Measure performance before claiming capacity.
 
 ## 2. First playable encounter
 
@@ -150,6 +165,36 @@ Run perception, movement, target selection and attack decisions on the server. S
 
 **v0.1.0 acceptance.** Require the foundation, UI01, A01–A05, AI01 and P01–P03 on the same compatible packaged build. Retain the tester’s visual observations separately from automated assertions. Record the other desktop OS as pending when unavailable.
 
+### The Last Crossing
+
+Start with a pair of spawn points and one shared object on the test level. Reuse its player roles and checks on the real terrain. The ferry story is a later design experiment. It does not delay v0.1.0.
+
+| Add to | Action | Observable result |
+|---|---|---|
+| **UI01** | Connect, lose the server while a panel is open, retry and return to play. | Stale targets disappear, the error is readable, focus returns to the expected control and one input produces one action. |
+| **F04** | Both players activate the same object. Then join after the action. | One authoritative change. The late client sees the final state without a second activation effect. |
+| **F05** | Replay F03–F04 under the network profiles below. Interrupt the runner once. | Each process has its own evidence. The failed run reports the failed step, cleans up children and leaves the port reusable. |
+| **A01 / AI01** | Walk both spawns to the encounter. Draw the Scavenger around cover, leave its reach and disconnect its target. | Record path failures, collisions, target change and return home. Re-run after mesh or collision changes. |
+| **P01–P03** | Heal an ally as an enemy action resolves. Drop and rejoin after an enemy dies. | Server and both clients agree on health, life state and completion. No replay of earlier rewards or attack cues. |
+| **MP01** | Two clients compete for seat five. Disconnect one admitted player during combat. | One acceptance, one clear refusal, then exactly one free seat after cleanup. |
+| **INST01** | Run two copies of the map with matching local object IDs. Empty and reallocate one while the other continues. | Session and instance IDs distinguish all events. No state or delayed requests cross the boundary. |
+| **R01 / LOOT01** | Interrupt a reward response after saving it. Retry the claim and restart the service. | One durable reward and one owner. A second player sees only permitted information. |
+| **QUEST01** | Repeat a party decision after a lost response. Then re-enter the area. | The journal, shared world and reward record agree on a single decision. |
+
+### UX01 · First encounter without coaching — requires UI01 and P02
+
+Give a first-time tester the goal “Keep your companion alive and reach the far side.” Let the second client follow the scripted route. Show controls at first use. Check that remapped controls change the prompts. Repeat with sound muted and with colour cues removed. Pair important sounds with a shape, animation or text. Give low health an audible cue as well as a visual one.
+
+**Evidence.** Record the first point of confusion, time to the first successful heal and whether outside help was needed. Verify the player can identify the injured ally and recover from an invalid target. If only the developer is available, mark first-time usability NOT RUN and retain the automated UI checks separately.
+
+Track source, permission to ship and replacement status for every encounter sound. Record missing or temporary cues. Retain the muted test even after final audio arrives.
+
+### STORY01 · Prototype a shared promise — requires P03
+
+Use the ferryman’s handoff as a small design experiment. One player offers the tiller. The other accepts or declines. Keep the current holder until acceptance. Define what happens when either disconnects. Use an ordinary test object before investing in boat physics or a complete campaign map.
+
+**Evidence.** Test acceptance, refusal, simultaneous offers, timeout and a late join. Both clients must agree on who holds the tiller. Never leave two holders. If nobody remains, return it to a recoverable neutral state. Ask the tester to explain whose responsibility changed. Keep voting rules, moral consequences and permanent rewards open for a separate design decision.
+
 ## 3. Multiplayer capacity and hosting
 
 ### PERF01 · Measure one map — requires AI01 and FND-03
@@ -165,6 +210,12 @@ Start with an empty map, then one and two players. Add the P03 encounter when av
 | Enemy workload | Test 0, 10, 30 and 50 active NPCs per map. Report simultaneous combat separately from idle populations. |
 
 These are proposed budgets for profiling. Do not silently lower tick rate, enemy activity or simulation quality to pass. Publish the exact workload and hardware alongside every result.
+
+### PERF02 · Distinguish frame stalls from delayed state — requires PERF01 and P03
+
+Replay the same route with a fixed camera, settings, build, enemy count and seed. Compare one rendered client, two rendered clients and a server with lightweight clients. Separate startup from steady play. Compare staggered enemy activation with all enemies acquiring targets together.
+
+**Evidence.** Record server tick p95, p99 and maximum, client frame times, memory, route requests, per-client update age and actual network traffic. At 30 Hz, flag server ticks over 33.3 ms and report consecutive overruns. If rendering slows while server ticks stay stable, test a lighter client before changing server AI. If updates become stale while server ticks stay stable, inspect replication traffic. Repeat on the same route after one change.
 
 ### MP01 · Qualify five players — requires v0.1.0 and PERF01
 
@@ -192,6 +243,15 @@ Increase occupancy through 1, 2, 5 and 10 maps at five players each. Run load cl
 
 Proposed test duration is 15 minutes per step and one hour at peak. Exercise combat, simultaneous joins, last-player departures and instance replacement. Record p95 and p99 tick times per map, memory growth, disconnects, state divergence, bandwidth and projected monthly cost. Require stable simulation at the declared workload, no cross-map leaks, no unexplained disconnects and a verified affordable hosting plan. If any step fails, publish the highest verified workload and the limiting resource. Keep the 50-player target open.
 
+**Workloads for SCALE01.** Compare four workloads at each affordable step.
+
+1. **Quiet baseline.** Keep the players connected to measure basic process and memory costs.
+2. **Concentrated combat.** Put all five players within range of the same active group. Compare with five dispersed players and the same enemy count.
+3. **Simultaneous demand.** Trigger new enemy routes and a wave of joins across maps together. Measure the worst tick and time to recover.
+4. **Turnover.** Rejoin, replace a player, finish an encounter and recycle empty maps. Once persistence exists, include actual save and reward traffic.
+
+Use local tests to eliminate defects before renting capacity. Record the load generator’s CPU and achieved input rate. A saturated workstation makes the host result inconclusive. Keep a separate row for each map and the slowest client. Report the highest **sustained** occupancy that meets the gameplay checks and the all-in monthly budget. If only five maps pass, publish five as verified and retain ten as the target.
+
 ## 4. Persistent play and release
 
 | Task | Depends on | Acceptance |
@@ -199,7 +259,7 @@ Proposed test duration is 15 minutes per step and one hour at peak. Exercise com
 | R01 · Accounts and persistent characters | INST01 | Implement account ownership, character creation, authenticated admission and versioned saves. Test concurrent logins, interrupted writes, migration and restoration. Verify a returning player cannot claim another character. |
 | RPG01 · Attributes and equipment | R01 | Equip an allowed Paladin item, reject an incompatible item, recalculate derived attributes and verify them after reconnect. |
 | LOOT01 · Inventory and loot | RPG01 | Resolve simultaneous pickup requests once. Test full inventory, repeated requests and disconnect during reward delivery. |
-| QUEST01 · First persistent objective | LOOT01 | Adapt the encounter to the approved lore. Save progress and verify shared completion and exactly one reward per eligible character across retries. |
+| QUEST01 · First persistent objective | LOOT01 and STORY01 | Adapt the encounter to the approved lore. Save progress and verify shared completion and exactly one reward per eligible character across retries. |
 | R02 · Desktop alpha | QUEST01 and SCALE01 | Re-run capacity checks with persistence enabled. Verify installer, upgrade, version rejection, backup restore and sustained play separately on Linux and Windows. Document supported capacity and known limitations. |
 | R03 · Content expansion | Stable v0.1.0 and RPG01 | Add Warrior, Rogue, Mage and Bard individually using the Game Data Sheet. Add map sections incrementally. Re-run affected interaction, replication and performance tests. |
 | R04 · Android and iOS, including iPhone | Stable desktop protocol and gameplay | Introduce touch controls, safe areas, scalable assets and mobile graphics profiles. Test on physical devices for heat, memory, suspend/resume and network changes. |
@@ -209,6 +269,8 @@ Proposed test duration is 15 minutes per step and one hour at peak. Exercise com
 **Hosting checklist.** Keep cloud-specific setup outside gameplay. Run the server as an unprivileged service. Limit inbound traffic to the configured game endpoint and approved testers, keep management access private, externalize secrets and collect logs with retention limits. Verify readiness, automatic recovery and shutdown. Record an instance budget and teardown procedure before provisioning. End each temporary test by checking for remaining billable resources. Require authenticated admission and protected sessions before opening access to the public.
 
 **Open decisions.** Confirm the camera and controls during UI01, enemy density during PERF01, party and reward rules before persistent progression, and hosting provider before H01. The first encounter assumes cooperation and disposable session state.
+
+**Persistent recovery checks.** For LOOT01 and QUEST01, store the result against a stable claim ID. Retry after a lost response and reject conflicting reuse. Check item ownership and private fields from both clients. Before R02, exercise an older client, a compatible save, a failed migration and restoration from backup.
 
 ## 5. How coding agents should work
 
@@ -223,6 +285,36 @@ Proposed test duration is 15 minutes per step and one hour at peak. Exercise com
 4. Run relevant checks and repeat the relevant multiplayer checks. Report PASS, FAIL, BLOCKED, INCONCLUSIVE or NOT RUN per platform. Preserve failures and identify the first reproducible step.
 5. Hand off the commit, changed files, exact commands, build IDs, test artifacts, unresolved risks, rollback steps and next eligible task. Mark a task complete only when its exit test has evidence.
 
+### Evidence per assertion
+
+| Build / scenario | Workload | Expected | Observed | Verdict |
+|---|---|---|---|---|
+| Record revision, package hashes, OS and run ID | Map count, clients, active NPCs, network profile | One measurable assertion | Value, timestamp and log path | PASS, FAIL, BLOCKED, INCONCLUSIVE or NOT RUN |
+
 ### Original kickoff brief (completed)
 
-> Start FND-01 in simon-gros/Cadentia-Umbrae-Mortis. Inspect the repository and existing design documents. Establish the agent instructions, version source, change history, roadmap index and status handoff. Preserve existing work. Record the five-player map limit, ten-map target, single-workstation workflow and €100 monthly ceiling. Check document links and task IDs. Report changed files, unresolved decisions and the next assignment, FND-02. Leave implementation, asset imports and hosting untouched in this task.
+> Historical assignment, already completed. Start FND-01 in simon-gros/Cadentia-Umbrae-Mortis. Inspect the repository and existing design documents. Establish the agent instructions, version source, change history, roadmap index and status handoff. Preserve existing work. Record the five-player map limit, ten-map target, single-workstation workflow and €100 monthly ceiling. Check document links and task IDs. Report changed files, unresolved decisions and the next assignment, FND-02. Leave implementation, asset imports and hosting untouched in this task.
+
+## 6. Engineering references
+
+These sources explain the design choices. Cadentia’s own acceptance criteria govern each task. Historical measurements belong to the projects that produced them.
+
+| Evidence from the earlier projects | Specific decision for Cadentia |
+|---|---|
+| POLITIKA recorded separate [network profiles](https://github.com/simon-gros/politika/blob/main/Docs/RTS_MULTIPLAYER_MP2_NETWORK_CONDITIONS_ACCEPTANCE.md) and [three- and four-client results](https://github.com/simon-gros/politika/blob/main/Docs/RTS_MULTIPLAYER_MP2_MULTICLIENT_ACCEPTANCE.md). | Run more than one type of network failure. Identify which participant suffered it and keep the unaffected client as a control. |
+| POLITIKA’s [unit scale report](https://github.com/simon-gros/politika/blob/main/Docs/RTS_MULTIPLAYER_MP2_UNIT_SCALE_ACCEPTANCE.md) found two different limits. Movement saturated a connection and a simultaneous batch of route requests took 56 ms against a 50 ms simulation step. | Measure both per-client update delay and the slowest server tick when goblins acquire targets together. The old RTS numbers describe that experiment only. |
+| POLITIKA’s [release plan](https://github.com/simon-gros/politika/blob/main/Docs/VERSIONING_RELEASE_MANAGEMENT_ROADMAP.md) separates a public version from compatibility identities. | Record the network contract, cooked content and save format independently. A documentation edit should not invalidate player saves. |
+| Marburgum’s [capacity ladder](https://github.com/simon-gros/magna-raedarum-marburgum/blob/main/docs/MULTIPLAYER_SCALABILITY_ROADMAP.md) separates connected clients from useful activity. Its [mission plan](https://github.com/simon-gros/magna-raedarum-marburgum/blob/main/docs/MISSIONS_ROADMAP.md) separates dialogue from authoritative mission changes. | Compare dispersed and concentrated fights at the same population. Require a recorded objective transition even when the dialogue or effects played successfully. |
+| Marburgum’s [first-use plan](https://github.com/simon-gros/magna-raedarum-marburgum/blob/main/docs/PLAYER_EXPERIENCE_PLATFORM_QUALITY_ROADMAP.md) puts guidance at the moment of need. Its [audio review](https://github.com/simon-gros/magna-raedarum-marburgum/blob/main/docs/AUDIO_ROADMAP.md) distinguishes working audio from material cleared to ship. | Teach guard and healing during the first encounter. Track the source and shipping rights of the sounds used to teach them. |
+| Marburgum II’s [staged roadmap](https://github.com/simon-gros/MarburgumII/blob/main/Docs/ROADMAP.md) puts session and interface work early. Its [HUD plan](https://github.com/simon-gros/MarburgumII/blob/main/Docs/UI_HUD_ROADMAP.md) includes stale, empty and error states. | Design the reconnect screen alongside possession. Remove the departed ally’s target and disable actions until the new identity arrives. |
+| Marburgum II’s [RPG import plan](https://github.com/simon-gros/MarburgumII/blob/main/Docs/LEGACY_RPG_SYSTEMS_IMPORT_ROADMAP.md) checks item custody and public versus private state. Its [graphics plan](https://github.com/simon-gros/MarburgumII/blob/main/Docs/GRAPHICS_ROADMAP.md) specifies a repeatable camera route and packaged build. | Observe the same item from two clients after recovery. Benchmark the same camera path before comparing two builds. |
+
+### Online guidance
+
+- [Epic · Replicated object execution order](https://dev.epicgames.com/documentation/unreal-engine/replicated-object-execution-order-in-unreal-engine?lang=en-US) explains why separate replication callbacks can arrive in an unexpected order. In Cadentia, present related health and life state coherently and verify the resulting state after rejoin.
+- [Epic · Network emulation](https://dev.epicgames.com/documentation/en-us/unreal-engine/using-network-emulation-in-unreal-engine) supports controlled network impairment. Record the applied profile alongside the observations.
+- [Epic · Gauntlet](https://dev.epicgames.com/documentation/unreal-engine/gauntlet-automation-framework-overview-in-unreal-engine) provides an example of coordinating multiple Unreal processes. Keep the existing Rust runner and borrow the participant and result model. Evaluate another framework only if a measured gap justifies it.
+- [Epic · Networking Insights](https://dev.epicgames.com/documentation/unreal-engine/networking-insights-in-unreal-engine?lang=en-US) supports inspection of packet contents. Pre-compression sizes are useful for diagnosis. Use network or provider counters to estimate transfer costs.
+- [Microsoft · Xbox Accessibility Guideline 103](https://learn.microsoft.com/en-in/gaming/accessibility/xbox-accessibility-guidelines/103) informs the redundant visual and audio cues in UX01. No platform certification is implied.
+- [AWS · Load testing the launch path](https://aws.amazon.com/blogs/gametech/launch-phase-steps-for-successful-launches-on-amazon-gamelift-servers/) informs the combined join, combat and persistence workload. The method is portable to a single Linux host.
+- [AWS · Safe retries](https://aws.amazon.com/builders-library/making-retries-safe-with-idempotent-APIs/) informs reward claims. Give a logical request a stable identifier, preserve the original result and reject conflicting reuse.

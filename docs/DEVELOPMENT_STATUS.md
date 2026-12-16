@@ -2,7 +2,7 @@
 
 [Version](../version.json) · [Workflow and source revision](DEVELOPMENT.md)
 
-**Next: [F03](ROADMAP.md#f03--establish-session-identity-and-recovery--requires-f02)** — connection, possession and rejoin.
+**Next: [F03](ROADMAP.md#f03--establish-session-identity-and-recovery--requires-f02)** — connection, possession and rejoin. Include both join orders, abrupt loss and fresh rejoin, incompatible protocol and content checks, and last-player cleanup. Manual process control is sufficient until F05.
 
 **[FND-02](ROADMAP.md#fnd-02--define-ownership-and-interfaces--requires-fnd-01) · documentation PASS.** Base fd0e46f. Reviewed [boundaries](ARCHITECTURE.md), [11 identity contracts](ONTOLOGY.md) and [lifecycle traces](NETWORK_ARCHITECTURE.md) for unique ownership, isolation, failed admission and cleanup. No implementation claim. Roll back by reverting the FND-02 commit.
 Camera and controls, density, party and reward rules and hosting provider remain open.
@@ -62,3 +62,5 @@ Successful multiplayer, hosted networking and Windows NOT RUN. Revert F02
 handoff then d6ee362 to roll back. Repackage for a new revision.
 
 **README refresh · documentation only.** Base 02cbcad. Checked the story and design links, local previews at desktop and mobile widths, and the distinction between F02 tests and planned gameplay. No change to F03 or runtime behavior.
+
+**Roadmap revision 4 · planning only.** Base 44e34af on `docs/roadmap-r4-44e34af`. Scope includes ROADMAP.md, DEVELOPMENT_STATUS.md and the root changelog. Check task identifiers, dependencies, links, preserved evidence and the final diff. [The Last Crossing](ROADMAP.md#the-last-crossing) ties the playtests together. UX01, PERF02 and STORY01 are planned. No new runtime results or hosting changes. Revert this documentation commit to restore revision 3.

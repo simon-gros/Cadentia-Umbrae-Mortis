@@ -17,3 +17,5 @@ F02 added loopback and hosted process launch, server admission, replicated
 state, disconnected client HUD and connection failure feedback.
 
 Rewrote the [README](README.md) around *The Gospel of the Hand*, with a campaign guide, illustrated chapter headings and a summary of tested features.
+
+[Roadmap revision 4](docs/ROADMAP.md) expands F03 and F05, adds The Last Crossing playtest, UX01, PERF02 and STORY01, and extends recovery and capacity checks. F03 remains next. No runtime changes.
